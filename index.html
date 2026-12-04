@@ -2,52 +2,722 @@
 <html lang="en">
   <title>piouf</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="color-scheme" content="light dark" />
   <style>
-    /* reset */
-    html,
-    body {
+    :root {
+      --bg: #e8e8eb;
+      --ink: #3b2a63;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    html {
       height: 100%;
+      scroll-padding-top: env(safe-area-inset-top, 0px);
+      background: var(--bg);
+    }
+    body {
       margin: 0;
+      height: 100%;
+      overflow: hidden;
+      color: var(--ink);
+      font-family: monospace;
     }
-
-    .o {
-      animation: o 1s ease-out;
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: default;
+      touch-action: none;
     }
-    @keyframes o {
-      from {
-        transform: scale(0);
-      }
-      to {
-        transform: scale(1);
-      }
+    h1 {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
     }
-  </style>
-  <body
-    style="
-      display: flex;
-      justify-content: center;
-      align-items: center;
+    .bg {
+      position: fixed;
+      inset: 0;
       background:
         url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAADICAYAAAHaX54IAAAABGdBTUEAALGPC/xhBQAACZdJREFUeAHtnG1y2zgQRNdbuZZPr4NtVq7QBTMgiM+eGfDlj2QSRM+8RpMULefjn4Z/n5+f/6XDX6/XR/rz1ft/r3aE255ttxdL2n06hwSXRCTtcNn7rCe1ain30nKW4JKIfOEqtV3aV4tV0olE5FdtyzXjrtAOLeGz8JWIBFdTJ2ml7y5KAUy7lHTyl/FptbWVplXn3tt0kqvk2NbbWZPxh1jpNcX9HvcuTIJLItKEK4eihO7Y1y3SsggkuI6Olr5mcaXsW7AclabHv7dJcElEjg6XvmY9qVVM2Ze8k+CSiHzctXy3vwatpBOJyF/X+Jr2c2NKWIeWcCpWEpHgauqkVG3a1fm9pJMfxvdWeq78/LO+k3MF559LJ8Hz2PTnJuPTA6/e55BLcElEmnDlUFxhS7c3iaQH3r1PCzqP7V1A53nSnyWWpIKr3lc7oiaca7hUwzaObNNIzkG2WRKoDvvsIq+C23tq3iYj2zTytbRGbB45duZy3caRbRoxO2uVllXPct3GkW0aWba0rpbHe0n1XvRKy3EbR3485Dh3fEV1BdGzduvPxUZaJ0vHq5td1kja1Mj7q1XxnjOFVWwkHThSjOLYZ4R9hGTtkhjRSI8tLq10oNX72uUtvyDWFtYKbpuM0Eir9YyvJFAd9qvT6arw5uov1UBGcsQst+GIJf2c9jaO5JpjGwQmEKi+IE7Q+p7i6sL2HtB7gd0m7DTyvU6cvMERJ0Z8l/Hj+5PfW/+8uTuDrDj7nGuo/ZmlVUtKNQ5HVKRrdbZxxN0j094zoclNY2m59DayzdKikdLysNi3jSPLwn4V2rv7t143t3GERnqXwKrjLq/sV2v8XciqdT7SJEtrhN6KYy+X1qiYevlts7SWOTLq6HH81Unn7PhlI+eBx8ReX7dZWjTibYlt48hl2EeJ155tRnWO45c1cgiMvtaePbdZWss+IY46cXX81ZK9Gv/eXutqaQ7Vvm1WlgrYah0MWU2Y+WMTmH4N2f0cX2t3LwdOWbWEReMwRAS6VgZDakmJxmGICHStDIbUkhKNwxARaGQgAIEZBKZ/MJxR1Ko5ej+sraonNy/XkBwVw20YYgg/J40hOSqG2zDEEH5OGkNyVAy3YYgh/Jz0122v1e2glW4OhJdtJMSLE3/qwBAMcUbAWTkkxJkh7r+66IGX8ubjUQ8Xe81VGsIpq9elRcdhyCKwvdNiSC+5RcdhyCKwvdNiSC+5RceFu8tS3vEsYl6cloQU8eh3YoieeVGx65P67qeNIrHFO0nIYsCt02NIK7HF47tOWYtrKk4f6S9qi41c7CQhF2CsNmOIFfkL3XCnrIs+zDbPvuPsMmT387iZu/8Lc8qypJ/RxpAMFMtNGGJJP6ONIRkolpt4/G5JP6NNQjJQLDdhiCX9jDanrAwUy00kxJJ+RhtDMlAsN2GIJf2MNoZkoFhuwhBL+hltDMlAYRMEIOCVwPQPhrN/g+YV3F1dvRy4htyRFe/HEDHwOzkMuSMk3o8hYuB3chhyR0i8H0PEwO/kMOSOkHg/hoiB38lhyB0h8X4MEQO/k8OQO0Li/RgiBo4cBCAAAQhAAAIPITD9N4aeufX+Fk/ZE7e9StoVWhhSAUk5BEOUtCu0MKQCknIIhihpV2hhSAUk5RAMUdKu0MKQCkjKIRiipF2hhSEVkJRDMERJu0ILQyogKYd8WD5ws9RWQm7RIiEttARjMUQAuUUCQ1poCcZiiAByiwSGtNASjMUQAeQWCQxpoSUYiyECyC0SGNJCSzAWQwSQWyS6/qvxFoEdxiof8ZAQZyvmUd9c7GVPQnrJbXAcpyxnJmIIhjgj4KwcEoIhzgg4K4eEYIgzAs7KISEY4oyAs3LCPTpRPsaw8IpTlgX1giaGFOBY7MIQC+oFTQwpwLHYhSEW1AuaGFKAY7Gr63fqu996WhhxaJKQg4STVwxxYsRRBoYcJJy8YogTI44yMOQg4eS16y7LsvbX6xXugWgLLxLSQkswFkMEkFskMKSFlmAshgggt0iEu6i3NLd67IpHSCRktWuN83clZPdbz0aGU4eTkKk4xyfDkHGGU2fAkKk4xyfDkHGGU2fAkKk4xyfDkHGGU2fAkKk4xyfDkHGGU2fAkKk4xyfr+qQ+Lts/w4rnR/3VzD8ynCHzEfTPuOIREqesfj+WHIkhS7D2T4oh/eyWHIkhS7D2T7r1V2r6scw7sueusEd9xQ1GTx27HcMZazdH6WcqAQIyFSeT7UaAgOzmKP1MJUBApuJkst0IEJDdHKUfCEAAAhCAAAQgAAEI+Cbg/heF/KLN9wJSV6deD3xIVzuMXigCBCSUXRSrJkBA1MTRC0WAgISyi2LVBAiImjh6oQgQkFB2UayaAAFRE0cvFAECEsouilUTICBq4uiFIkBAQtlFsWoCBERNHL1QBAhIKLsoFgIQgAAEIAABCEAAAhCAAAR2JuD+D6Z2hr+yN/UfFq3sxXJunmJZ0kfbPQEC4t4iCrQkQEAs6aPtngABcW8RBVoSICCW9NF2T4CAuLeIAi0JEBBL+mi7J0BA3FtEgZYECIglfbTdEyAg7i2iQEsCBMSSPtruCRAQ9xZRoCWBry8rPvGLbU/s2XKhRdXmChLVOeqWECAgEsyIRCVAQKI6R90SAgREghmRqAQISFTnqFtCgIBIMCMSlQABieocdUsIEBAJZkSiEiAgUZ2jbgkBAiLBjEhUAgQkqnPULSHwS6KCyPYEdv1uG/+z4vZLV9PgrgHhFkuzflAJSoCABDWOsjUECIiGMypBCRCQoMZRtoYAAdFwRiUoAQIS1DjK1hAgIBrOqAQlQECCGkfZGgIERMMZlaAECEhQ4yhbQ4CAaDijEpQA38VabNyu31FajM3N9FxB3FhBIR4JEBCPrlCTGwIExI0VFOKRAAHx6Ao1uSFAQNxYQSEeCcj+5JanOR7tp6Y7AlxB7gix/9EECMij7af5OwIE5I4Q+x9NgIA82n6avyNAQO4Isf/RBAjIo+2n+TsCsse8d4Xsuv/1evGF0MDmcgUJbB6lrydAQNYzRiEwAQIS2DxKX0+AgKxnjEJgAnxID2xe9NIjfD9PFhCe5kRfzs+sn1usZ/pO15UECEglKIY9kwABeabvdF1JgIBUgmLYMwkQkGf6TteVBAhIJSiGPZMAAXmm73RdSYCAVIJi2DMJEJBn+k7XlQRkv0mvrGe7YRG+TrEd9IkNcQWZCJOp9iPAFWQ/T8N0FOH7eVxBwiwnCrUgQEAsqKMZhgABCWMVhVoQICAW1NEMQ+A3KeVsp58gtJ4AAAAASUVORK5CYII=)
           0% 0% / 6px 6px repeat,
-        radial-gradient(
-          130% 86% at 46% 46%,
-          color(srgb 0.8 0.8 0.8) 0%,
-          #f1f1f1 100%
-        );
+        radial-gradient(130% 86% at 46% 46%, var(--c0) 0%, var(--c1) 100%);
       background-blend-mode: color-dodge;
-    "
-  >
-    <svg
-      class="o"
-      width="150"
-      height="150"
-      viewBox="0 0 150 150"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
+    }
+    .clock {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      text-align: right;
+      user-select: none;
+      -webkit-user-select: none;
+      padding: 22px 16px 12px 22px;
+      cursor: ew-resize;
+      touch-action: none;
+      color: var(--ink);
+      line-height: 1;
+    }
+    .clock:focus-visible {
+      outline: 3px solid #a78bfa;
+      outline-offset: -6px;
+    }
+    .clock .t {
+      display: block;
+      font-size: 1.2rem;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+  <body>
+    <h1>piouf</h1>
+    <div class="bg"></div>
+    <canvas
+      id="c"
+      role="img"
+      aria-label="Purple geometric shapes dropping from above and settling into the word piouf"
+    ></canvas>
+    <div
+      class="clock"
+      id="clock"
+      role="slider"
+      tabindex="0"
+      aria-label="Time of day"
+      aria-valuemin="0"
+      aria-valuemax="1439"
+      title="Drag left or right to change the time. Double-click to reset."
     >
-      <circle cx="75" cy="75" r="75" fill="#480CE8" />
-    </svg>
+      <span class="t" id="tm"></span>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+    <script>
+      (function () {
+        const { Engine, Bodies, Body, Composite, Events, Query } = Matter;
+
+        /* ================= CONFIG: edit freely =================
+           LINKS: one entry per block. label = text on the block, url = page opened by the
+           arrow icon, color = any CSS color. Add or remove entries as you like
+           (2 columns on phones, 4 columns on wide screens). */
+        const LINKS = [
+          { label: "site", url: "https://thenew.fr", color: "#5b2f9e" },
+          { label: "ry", url: "https://remybarthez.com", color: "#7a4fc4" },
+          {
+            label: "archives",
+            url: "https://archives.thenew.fr",
+            color: "#3d1f78",
+          },
+          { label: "views", url: "https://views.thenew.fr", color: "#9b7be0" },
+          {
+            label: "mastodon",
+            url: "https://mastodon.social/@thenew",
+            color: "#6a3fb5",
+          },
+          {
+            label: "bsky",
+            url: "https://bsky.app/profile/thenew.fr",
+            color: "#4a3aa8",
+          },
+          {
+            label: "letterboxd",
+            url: "https://letterboxd.com/thenew/",
+            color: "#8e44ad",
+          },
+          {
+            label: "ava",
+            url: "https://www.instagram.com/autosvanamsterdam",
+            color: "#b9a2f0",
+          },
+        ];
+        const LINKS_DELAY_MS = 500; // wait after the word is done before the links drop
+        const LINK_FONT = 14,
+          LINK_PAD = 10; // label size and padding around it, in px
+        /* ======================================================= */
+
+        const cv = document.getElementById("c"),
+          ctx = cv.getContext("2d");
+        const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const PURPLES = [
+          "#3d1f78",
+          "#5b2f9e",
+          "#7a4fc4",
+          "#9b7be0",
+          "#b9a2f0",
+          "#6a3fb5",
+        ];
+        // The word piouf built from 11 shapes (units: 1 = letter height, y down, baseline 0)
+        // k: r = rectangle, c = circle
+        const SHAPES = [
+          { k: "r", x: 0.1, y: -0.1, w: 0.2, h: 1.0 }, // p stem
+          { k: "c", x: 0.45, y: -0.35, r: 0.25 }, // p bowl
+          { k: "r", x: 0.9, y: -0.3, w: 0.2, h: 0.6 }, // i stem
+          { k: "c", x: 0.9, y: -0.82, r: 0.1 }, // i dot
+          { k: "c", x: 1.45, y: -0.3, r: 0.3 }, // o
+          { k: "r", x: 2.0, y: -0.4, w: 0.2, h: 0.4 }, // u left
+          { k: "r", x: 2.4, y: -0.4, w: 0.2, h: 0.4 }, // u right
+          { k: "r", x: 2.2, y: -0.1, w: 0.6, h: 0.2 }, // u base
+          { k: "r", x: 2.75, y: -0.45, w: 0.2, h: 0.9 }, // f stem
+          { k: "r", x: 3.05, y: -0.52, w: 0.4, h: 0.16 }, // f bar
+          { k: "r", x: 3.025, y: -0.82, w: 0.35, h: 0.16 }, // f hook
+        ];
+        const DROP_MS = 1100,
+          GRAVITY = 0.0042,
+          FIT = 0.96,
+          AIR = 0.07,
+          COAST = (1 - AIR) / AIR;
+        const EXPO = 3.5; // stagger curve: drops start almost together, gaps grow exponentially
+        const expo = (u) => (Math.exp(EXPO * u) - 1) / (Math.exp(EXPO) - 1);
+        let grabbable = false,
+          mouse = null,
+          doneAt = 0,
+          linksQueued = false,
+          down = null,
+          base = 0,
+          placed = [];
+        let W,
+          H,
+          dpr,
+          S,
+          engine,
+          bodies,
+          pending,
+          air,
+          ripples,
+          raf,
+          startT,
+          landedAll,
+          calm,
+          lastSize = "";
+
+        /* ---------- time of day and light ---------- */
+        const clock = document.getElementById("clock"),
+          tmEl = document.getElementById("tm");
+        let offset = 0,
+          LT = { sx: 0, sy: -1, len: 4, alpha: 0.2, ds: 1, warm: 0 };
+        const now = () => new Date(Date.now() + offset);
+        const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+        const rgb = (c) => "rgb(" + c.map(Math.round).join(",") + ")";
+        const DAY = [232, 232, 235],
+          NIGHT = [38, 38, 51],
+          ORANGE = [242, 176, 112];
+
+        function light(d) {
+          const h = d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600;
+          const day = h >= 6 && h < 18;
+          const p = day ? (h - 6) / 12 : ((h - 18 + 24) % 24) / 12; // 0..1 along the sun or moon arc
+          const e = Math.sin(Math.PI * p); // height above the horizon
+          const ds = 0.5 - 0.5 * Math.cos((2 * Math.PI * (h - 1)) / 24); // continuous spectrum: brightest at 13:00, darkest at 01:00
+          const warm = Math.exp(-Math.pow((day ? e : -e) / 0.2, 2)); // orange tone only near sunrise and sunset
+          const bg = mix(mix(NIGHT, DAY, ds), ORANGE, 0.2 * warm);
+          return {
+            sx: Math.cos(Math.PI * p),
+            sy: -0.25 - 0.55 * e, // direction towards the sun (east right, noon top)
+            len: S * (0.035 + 0.15 * (1 - e)), // shadows are long when the sun is low
+            alpha: (0.1 + 0.14 * ds) * Math.min(1, e * 5),
+            ds,
+            warm,
+            bg,
+            ink: mix(
+              [217, 204, 245],
+              [59, 42, 99],
+              Math.max(0, Math.min(1, (ds - 0.35) / 0.3)),
+            ),
+          };
+        }
+
+        function updateClock(d) {
+          const t = d.toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          });
+          if (tmEl.textContent !== t) {
+            tmEl.textContent = t;
+            clock.setAttribute(
+              "aria-valuenow",
+              d.getHours() * 60 + d.getMinutes(),
+            );
+            clock.setAttribute("aria-valuetext", t);
+          }
+          const r = document.documentElement.style;
+          r.setProperty("--ink", rgb(LT.ink));
+          r.setProperty("--bg", rgb(LT.bg));
+          r.setProperty("--c0", rgb(LT.bg.map((v) => v * 0.86)));
+          r.setProperty("--c1", rgb(LT.bg.map((v) => Math.min(255, v * 1.04))));
+        }
+
+        let dragX = null;
+        clock.addEventListener("pointerdown", (e) => {
+          dragX = e.clientX;
+          clock.setPointerCapture(e.pointerId);
+        });
+        clock.addEventListener("pointermove", (e) => {
+          if (dragX === null) return;
+          offset += (e.clientX - dragX) * 10 * 60000; // 1 px = 10 minutes
+          dragX = e.clientX;
+        });
+        ["pointerup", "pointercancel"].forEach((t) =>
+          clock.addEventListener(t, () => {
+            dragX = null;
+          }),
+        );
+        clock.addEventListener("dblclick", () => {
+          offset = 0;
+        });
+        clock.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowRight") offset += 15 * 60000;
+          else if (e.key === "ArrowLeft") offset -= 15 * 60000;
+        });
+
+        /* ---------- scene ---------- */
+        function bound(o) {
+          return o.s.k === "c" ? o.r : Math.max(o.w, o.h) / 2;
+        }
+
+        // Each shape lands next to its slot with the small velocity air friction needs to carry it
+        // there. Slide directions are picked, in landing order, to stay clear of shapes already placed.
+        function plan(items) {
+          const fall = (o) => o.t + Math.sqrt((2 * o.z) / GRAVITY) * 16.67;
+          items.sort((a, b) => fall(a) - fall(b));
+          items.forEach((o, n) => {
+            const obst = placed.concat(items.slice(0, n));
+            const dist = S * (0.08 + Math.random() * 0.12),
+              a0 = Math.random() * 6.283;
+            let best = -1e9,
+              bx = 1,
+              by = 0;
+            for (let k = 0; k < 24; k++) {
+              const a = a0 + k * 0.2618,
+                dx = Math.cos(a),
+                dy = Math.sin(a);
+              let clear = 1e9;
+              for (const p of obst) {
+                const rr = bound(p) + bound(o);
+                for (let u = 0; u <= 1; u += 0.1) {
+                  const d =
+                    Math.hypot(
+                      o.tx - dx * dist * u - p.tx,
+                      o.ty - dy * dist * u - p.ty,
+                    ) - rr;
+                  if (d < clear) clear = d;
+                }
+              }
+              if (clear > best) {
+                best = clear;
+                bx = dx;
+                by = dy;
+              }
+            }
+            o.x = o.tx - bx * dist;
+            o.y = o.ty - by * dist;
+            o.vx = (bx * dist) / COAST;
+            o.vy = (by * dist) / COAST;
+            o.ang = (Math.random() - 0.5) * 0.28;
+            o.om = 0; // small fixed tilt, no spin
+          });
+          placed.push(...items);
+          pending.push(...items);
+          pending.sort((a, b) => a.t - b.t);
+        }
+
+        const tmp = document
+          .createElement("canvas")
+          .getContext("2d", { willReadFrequently: true });
+        // dark greyscale version of a CSS color (keeps the relative brightness), always paired with white text
+        function grey(col) {
+          tmp.clearRect(0, 0, 1, 1);
+          tmp.fillStyle = col;
+          tmp.fillRect(0, 0, 1, 1);
+          const d = tmp.getImageData(0, 0, 1, 1).data;
+          const g = Math.round(
+            24 + (0.299 * d[0] + 0.587 * d[1] + 0.114 * d[2]) * 0.32,
+          );
+          return {
+            color: "rgb(" + g + "," + g + "," + g + ")",
+            ink: "#ffffff",
+          };
+        }
+
+        // Link blocks sized to their label, flowed into centred rows below the logo
+        function linkItems(el) {
+          const gap = 8,
+            fs = LINK_FONT,
+            pad = LINK_PAD,
+            h = fs + pad * 2;
+          ctx.font = "700 " + fs + "px monospace";
+          const arrowW = ctx.measureText("→").width;
+          const blocks = LINKS.map((l) => ({
+            l,
+            g: grey(l.color),
+            w: Math.ceil(
+              pad + ctx.measureText(l.label).width + pad + arrowW + pad,
+            ),
+          }));
+          const maxW = Math.min(W - 40, S * 3.25),
+            rows = [[]];
+          let rw = 0;
+          for (const b of blocks) {
+            if (rw && rw + gap + b.w > maxW) {
+              rows.push([]);
+              rw = 0;
+            }
+            rows[rows.length - 1].push(b);
+            rw += (rw ? gap : 0) + b.w;
+          }
+          const top = base + 0.4 * S + gap * 3,
+            items = [];
+          rows.forEach((row, r) => {
+            const rowW =
+              row.reduce((s, b) => s + b.w, 0) + gap * (row.length - 1);
+            let x = W / 2 - rowW / 2;
+            for (const b of row) {
+              items.push({
+                s: { k: "l", label: b.l.label, url: b.l.url },
+                tx: x + b.w / 2,
+                ty: top + r * (h + gap) + h / 2,
+                w: b.w,
+                h,
+                r: 0,
+                fs,
+                pad,
+                arrowW,
+                color: b.g.color,
+                ink: b.g.ink,
+                z: 2 + Math.random() * 3,
+                vz: 0,
+              });
+              x += b.w + gap;
+            }
+          });
+          items.forEach((o, i) => {
+            o.t =
+              el + (reduce ? 0 : 900 * expo(i / Math.max(1, items.length - 1)));
+          });
+          return items;
+        }
+
+        function start() {
+          cancelAnimationFrame(raf);
+          grabbable = false;
+          linksQueued = false;
+          down = null;
+          cv.style.cursor = "default";
+          dpr = Math.min(devicePixelRatio || 1, 2);
+          W = innerWidth;
+          H = innerHeight;
+          cv.width = W * dpr;
+          cv.height = H * dpr;
+          lastSize = W + "x" + H;
+          S = Math.min((W * 0.84) / 3.25, (H * 0.38) / 1.34);
+          const ox = W / 2 - 1.625 * S,
+            oy = H * 0.46 + 0.27 * S;
+          base = oy;
+          engine = Engine.create({ gravity: { x: 0, y: 0, scale: 0 } });
+          bodies = [];
+          air = [];
+          ripples = [];
+          pending = [];
+          placed = [];
+          landedAll = false;
+          calm = 0;
+          const order = SHAPES.map((s, i) => i);
+          for (let i = order.length - 1; i > 0; i--) {
+            const j = (Math.random() * (i + 1)) | 0;
+            [order[i], order[j]] = [order[j], order[i]];
+          }
+          plan(
+            order.map((si, i) => {
+              const s = SHAPES[si];
+              return {
+                s,
+                tx: ox + s.x * S,
+                ty: oy + s.y * S,
+                w: (s.w || 0) * S * FIT,
+                h: (s.h || 0) * S * FIT,
+                r: (s.r || 0) * S * FIT,
+                t: reduce ? 0 : DROP_MS * expo(i / (order.length - 1)),
+                z: 2 + Math.random() * 4,
+                vz: 0,
+                color: PURPLES[si % PURPLES.length],
+              };
+            }),
+          );
+          startT = performance.now();
+          raf = requestAnimationFrame(loop);
+        }
+
+        function land(o) {
+          const opt = {
+            restitution: 0.45,
+            friction: 0.25,
+            frictionAir: AIR,
+            density: 0.001,
+            angle: o.ang,
+          };
+          const b =
+            o.s.k === "c"
+              ? Bodies.circle(o.x, o.y, o.r, opt)
+              : Bodies.rectangle(o.x, o.y, o.w, o.h, opt);
+          b.o = o;
+          b.lift = 0;
+          b.grab = false;
+          Body.setVelocity(b, { x: o.vx, y: o.vy });
+          Body.setAngularVelocity(b, o.om);
+          Composite.add(engine.world, b);
+          bodies.push(b);
+          ripples.push({ x: o.x, y: o.y, r: bound(o), age: 0 });
+        }
+
+        // After the word is done, the shapes can be grabbed and thrown around.
+        function enableGrab(t) {
+          grabbable = true;
+          doneAt = t;
+          if (!mouse) mouse = Matter.Mouse.create(cv);
+          mouse.pixelRatio = dpr;
+          const mc = Matter.MouseConstraint.create(engine, {
+            mouse,
+            constraint: {
+              stiffness: 0.2,
+              damping: 0.1,
+              render: { visible: false },
+            },
+          });
+          Events.on(mc, "startdrag", (e) => {
+            if (e.body) e.body.grab = true;
+          });
+          Events.on(mc, "enddrag", (e) => {
+            if (e.body) e.body.grab = false;
+          });
+          Composite.add(engine.world, mc);
+          cv.style.cursor = "grab";
+        }
+
+        function step(t) {
+          const el = t - startT;
+          while (pending.length && pending[0].t <= el) {
+            const o = pending.shift();
+            if (reduce) {
+              o.x = o.tx;
+              o.y = o.ty;
+              o.vx = o.vy = o.om = 0;
+              land(o);
+            } else air.push(o);
+          }
+          for (let i = air.length - 1; i >= 0; i--) {
+            const o = air[i];
+            o.vz += GRAVITY;
+            o.z -= o.vz;
+            if (o.z <= 0) {
+              o.z = 0;
+              air.splice(i, 1);
+              land(o);
+            }
+          }
+          landedAll = !pending.length && !air.length;
+          let maxV = 0;
+          for (const b of bodies) {
+            b.lift += ((b.grab ? 1 : 0) - b.lift) * 0.2; // eased height above the floor while grabbed
+            if (b.speed > 12)
+              Body.setVelocity(b, {
+                x: (b.velocity.x * 12) / b.speed,
+                y: (b.velocity.y * 12) / b.speed,
+              });
+            if (grabbable) continue;
+            const v = b.speed + Math.abs(b.angularVelocity) * bound(b.o);
+            if (v < 0.03) {
+              Body.setVelocity(b, { x: 0, y: 0 });
+              Body.setAngularVelocity(b, 0);
+            } else if (v > maxV) maxV = v;
+          }
+          Engine.update(engine, 1000 / 60);
+          if (landedAll && !grabbable) {
+            calm = maxV < 0.1 ? calm + 1 : 0;
+            if (calm > 40 || el > 7000) enableGrab(t);
+          }
+          if (grabbable && !linksQueued && t - doneAt > LINKS_DELAY_MS) {
+            linksQueued = true;
+            plan(linkItems(el));
+          }
+        }
+
+        function rr(x, y, w, h, r) {
+          ctx.moveTo(x + r, y);
+          ctx.arcTo(x + w, y, x + w, y + h, r);
+          ctx.arcTo(x + w, y + h, x, y + h, r);
+          ctx.arcTo(x, y + h, x, y, r);
+          ctx.arcTo(x, y, x + w, y, r);
+          ctx.closePath();
+        }
+
+        function path(o) {
+          ctx.beginPath();
+          if (o.s.k === "c") ctx.arc(0, 0, o.r, 0, 6.283185);
+          else ctx.rect(-o.w / 2, -o.h / 2, o.w, o.h);
+        }
+
+        function drawLink(o) {
+          ctx.fillStyle = o.ink;
+          ctx.font = "700 " + o.fs + "px monospace";
+          ctx.textBaseline = "middle";
+          ctx.textAlign = "left";
+          ctx.fillText(o.s.label, -o.w / 2 + o.pad, 1);
+          ctx.textAlign = "right";
+          ctx.fillText("→", o.w / 2 - o.pad, 1);
+        }
+
+        // solid = true for the visible shape, false for its shadow
+        function shape(o, x, y, ang, sc, fill, solid) {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(ang);
+          ctx.scale(sc, sc);
+          path(o);
+          ctx.fillStyle = fill;
+          ctx.fill();
+          if (solid && o.s.k === "l") drawLink(o);
+          ctx.restore();
+        }
+
+        function draw() {
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, W, H);
+          for (let i = ripples.length - 1; i >= 0; i--) {
+            const p = ripples[i];
+            p.age++;
+            if (p.age > 30) {
+              ripples.splice(i, 1);
+              continue;
+            }
+            const k = p.age / 30;
+            ctx.strokeStyle = "rgba(120,80,200," + 0.22 * (1 - k) + ")";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r * (1 + k * 1.2), 0, 6.283185);
+            ctx.stroke();
+          }
+          const sdx = -LT.sx * LT.len,
+            sdy = -LT.sy * LT.len;
+          // shadows: a grabbed shape is lifted, so its shadow moves further away, grows and softens
+          for (const b of bodies) {
+            const m = 1 + b.lift * 1.6;
+            shape(
+              b.o,
+              b.position.x + sdx * m,
+              b.position.y + sdy * m,
+              b.angle,
+              1 + b.lift * 0.05,
+              "rgba(40,25,80," + LT.alpha * (1 - 0.3 * b.lift) + ")",
+            );
+          }
+          air.sort((a, b) => a.z - b.z);
+          for (const o of air)
+            shape(
+              o,
+              o.x + sdx * (1 + o.z * 0.9),
+              o.y + sdy * (1 + o.z * 0.9),
+              o.ang,
+              1 + o.z * 0.06,
+              "rgba(40,25,80," + LT.alpha / (1 + o.z * 0.4) + ")",
+            );
+          for (const b of bodies)
+            if (b.lift <= 0.02)
+              shape(
+                b.o,
+                b.position.x,
+                b.position.y,
+                b.angle,
+                1,
+                b.o.color,
+                true,
+              );
+          for (const b of bodies)
+            if (b.lift > 0.02)
+              shape(
+                b.o,
+                b.position.x,
+                b.position.y,
+                b.angle,
+                1 + b.lift * 0.06,
+                b.o.color,
+                true,
+              );
+          for (const o of air)
+            shape(o, o.x, o.y, o.ang, 1 + o.z * 0.28, o.color, true);
+          if (LT.warm > 0.01) {
+            // warm orange cast over the whole scene at sunrise and sunset
+            ctx.globalCompositeOperation = "multiply";
+            ctx.fillStyle = "rgba(255,175,110," + 0.16 * LT.warm + ")";
+            ctx.fillRect(0, 0, W, H);
+            ctx.globalCompositeOperation = "source-over";
+          }
+        }
+
+        function loop(t) {
+          const d = now();
+          LT = light(d);
+          updateClock(d);
+          step(t);
+          draw();
+          raf = requestAnimationFrame(loop);
+        }
+
+        /* ---------- pointer: cursor feedback and the link icon ---------- */
+        const hitBody = (p) => {
+          const bs = Query.point(bodies, p);
+          return bs.length ? bs[bs.length - 1] : null;
+        };
+        function onIcon(b, p) {
+          if (!b || b.o.s.k !== "l") return false;
+          const dx = p.x - b.position.x,
+            dy = p.y - b.position.y,
+            c = Math.cos(-b.angle),
+            s = Math.sin(-b.angle);
+          const lx = dx * c - dy * s,
+            ly = dx * s + dy * c;
+          return (
+            lx > b.o.w / 2 - b.o.pad * 2 - b.o.arrowW &&
+            lx < b.o.w / 2 &&
+            Math.abs(ly) < b.o.h / 2
+          );
+        }
+        cv.addEventListener("pointerdown", (e) => {
+          if (!grabbable) return;
+          const p = { x: e.clientX, y: e.clientY },
+            b = hitBody(p);
+          down = { x: p.x, y: p.y, b };
+          if (b) cv.style.cursor = "grabbing";
+        });
+        cv.addEventListener("pointermove", (e) => {
+          if (!grabbable || (down && e.buttons)) return;
+          const p = { x: e.clientX, y: e.clientY },
+            b = hitBody(p);
+          cv.style.cursor = onIcon(b, p) ? "pointer" : b ? "grab" : "default";
+        });
+        cv.addEventListener("pointerup", () => {
+          if (grabbable) cv.style.cursor = "grab";
+        });
+        // a click (press and release without dragging) on the icon opens the link in a new tab
+        cv.addEventListener("click", (e) => {
+          if (!grabbable || !down || !down.b) return;
+          if (
+            Math.hypot(e.clientX - down.x, e.clientY - down.y) < 6 &&
+            onIcon(down.b, down)
+          ) {
+            window.open(down.b.o.s.url, "_blank", "noopener");
+          }
+        });
+
+        let rt;
+        addEventListener("resize", () => {
+          clearTimeout(rt);
+          rt = setTimeout(() => {
+            if (innerWidth + "x" + innerHeight !== lastSize) start();
+          }, 250);
+        });
+
+        start();
+      })();
+    </script>
   </body>
 </html>
